@@ -67,6 +67,7 @@ export default function NotificationBell() {
   return (
     <div className="bell-wrap" ref={wrapRef}>
       <button
+        type="button"
         ref={buttonRef}
         className="bell-btn"
         onClick={() => setOpen((o) => !o)}
@@ -86,7 +87,7 @@ export default function NotificationBell() {
         <div className="notif-panel" role="dialog" aria-label="Notifications">
           <div className="notif-head">
             <strong>Notifications</strong>
-            <button className="link-btn" onClick={handleMarkAll} disabled={count === 0}>
+            <button type="button" className="link-btn" onClick={handleMarkAll} disabled={count === 0}>
               Mark all read
             </button>
           </div>
@@ -102,6 +103,7 @@ export default function NotificationBell() {
             {items.map((n) => (
               <li key={n.id}>
                 <button
+                  type="button"
                   className={`notif-item ${n.read ? '' : 'notif-unread'}`}
                   onClick={() => handleOpenItem(n)}
                 >
@@ -114,7 +116,7 @@ export default function NotificationBell() {
           </ul>
 
           {hasMore && (
-            <button className="link-btn notif-more" onClick={loadMore} disabled={loadingMore}>
+            <button type="button" className="link-btn notif-more" onClick={loadMore} disabled={loadingMore}>
               {loadingMore ? 'Loading…' : 'Show older'}
             </button>
           )}
