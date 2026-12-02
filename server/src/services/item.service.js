@@ -117,30 +117,33 @@ async function getItemDetail(household, itemId) {
 
 // ---------- "RUNNING LOW" ----------
 async function markLow(household, itemId, userId, { unitsLeft, note } = {}) {
-  const item = await Item.findOne({ _id: itemId, household: household._id });
-  if (!item) throw ApiError.notFound('Item not found');
+  const existing = await Item.findOne({ _id: itemId, household: household._id });
+  if (!existing) throw ApiError.notFound('Item not found');
+
+  const parsedUnits = unitsLeft !== undefined && unitsLeft !== null && !isNaN(Number(unitsLeft))
+    ? Math.max(0, Number(unitsLeft))
+    : (existing.currentStock > 0 ? existing.currentStock : 1);
 
   const updateFields = {
     status: 'low',
     lowMarkedBy: userId,
     lowMarkedAt: new Date(),
+    lowUnitsLeft: parsedUnits,
+    currentStock: parsedUnits,
+    lowNote: note && typeof note === 'string' && note.trim() ? note.trim() : null,
   };
 
-  const parsedUnits = unitsLeft !== undefined && unitsLeft !== null && !isNaN(Number(unitsLeft))
-    ? Math.max(0, Number(unitsLeft))
-    : (item.currentStock > 0 ? item.currentStock : 1);
-
-  updateFields.lowUnitsLeft = parsedUnits;
-  updateFields.currentStock = parsedUnits;
-
-  if (note && typeof note === 'string' && note.trim()) {
-    updateFields.lowNote = note.trim();
-  } else {
-    updateFields.lowNote = null;
-  }
-
-  const updated = await Item.findByIdAndUpdate(itemId, { $set: updateFields }, { new: true });
+  // Atomic ok -> low transition prevents duplicate alert bursts on concurrent taps.
+  const updated = await Item.findOneAndUpdate(
+    { _id: itemId, household: household._id, status: 'ok' },
+    { $set: updateFields },
+    { new: true }
+  );
   const ctx = await loadContext(household);
+
+  if (!updated) {
+    return { item: toPublicItem(existing, ctx), changed: false };
+  }
 
   try {
     await notifier.notifyItemLow({
@@ -202,9 +205,27 @@ async function markBought(
   if (!updated) throw ApiError.notFound('Item not found'); // deleted while we worked
 
   // The item is restocked, so earlier "running low" / "your turn" alerts for it are stale.
-  await Notification.updateMany({ item: itemId, readAt: null }, { $set: { readAt: new Date() } });
+  await Notification.updateMany(
+    { item: itemId, readAt: null, type: { $in: ['ITEM_LOW', 'YOUR_TURN', 'RUN_OUT_SOON'] } },
+    { $set: { readAt: new Date() } }
+  );
 
-  return { item: toPublicItem(updated, await loadContext(household)), replayed };
+  const ctx = await loadContext(household);
+
+  if (!replayed) {
+    try {
+      await notifier.notifyItemBought({
+        household,
+        item: updated,
+        log,
+        actorName: ctx.names.get(String(userId)) || 'Someone',
+      });
+    } catch (err) {
+      console.error('Failed to send item-bought notifications', err);
+    }
+  }
+
+  return { item: toPublicItem(updated, ctx), replayed };
 }
 
 async function applyPurchaseToItem(household, itemId, log, unit) {

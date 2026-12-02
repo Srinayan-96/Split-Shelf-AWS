@@ -5,7 +5,11 @@ const notificationSchema = new mongoose.Schema(
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     household: { type: mongoose.Schema.Types.ObjectId, ref: 'Household', required: true },
     item: { type: mongoose.Schema.Types.ObjectId, ref: 'Item', required: true },
-    type: { type: String, enum: ['ITEM_LOW', 'RUN_OUT_SOON', 'YOUR_TURN'], required: true },
+    type: {
+      type: String,
+      enum: ['ITEM_LOW', 'RUN_OUT_SOON', 'YOUR_TURN', 'ITEM_BOUGHT'],
+      required: true,
+    },
     message: { type: String, required: true, maxlength: 200 },
     // e.g. "YOUR_TURN:soon:<itemId>:<cycle>". Same key -> same notification, once.
     dedupeKey: { type: String, required: true },

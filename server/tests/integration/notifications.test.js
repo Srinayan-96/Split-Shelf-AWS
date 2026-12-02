@@ -19,8 +19,8 @@ async function itemRunningOutNow(ctx, buyer) {
   return item;
 }
 
-describe('"running low" alerts', () => {
-  test('the turn person gets YOUR_TURN, others ITEM_LOW, the person who tapped gets nothing', async () => {
+describe('"running low" and "bought" alerts', () => {
+  test('all members are notified when marked low: turn person gets YOUR_TURN, others get ITEM_LOW', async () => {
     const ctx = await setupHousehold(3);
     const [A, B, C] = ctx.users;
     const item = await addItem(ctx);
@@ -31,12 +31,24 @@ describe('"running low" alerts', () => {
     const forB = (await inbox(B)).body.notifications;
     const forA = (await inbox(A)).body.notifications;
     const forC = (await inbox(C)).body.notifications;
-    expect(forB).toHaveLength(1);
-    expect(forB[0].type).toBe('YOUR_TURN');
-    expect(forA).toHaveLength(1);
-    expect(forA[0].type).toBe('ITEM_LOW');
-    expect(forA[0].message).toMatch(/marked/);
-    expect(forC).toHaveLength(0);
+    expect(forB.some((n) => n.type === 'YOUR_TURN')).toBe(true);
+    expect(forA.some((n) => n.type === 'ITEM_LOW' && /marked/.test(n.message))).toBe(true);
+    expect(forC.some((n) => n.type === 'ITEM_LOW' && /marked/.test(n.message))).toBe(true);
+  });
+
+  test('all members receive an ITEM_BOUGHT notification when a purchase is made', async () => {
+    const ctx = await setupHousehold(3);
+    const [A, B, C] = ctx.users;
+    const item = await addItem(ctx, 'Dish soap');
+    await buy(ctx, A, item.id, { quantity: 2, pricePaise: 15000 });
+
+    for (const member of [A, B, C]) {
+      const notes = (await inbox(member)).body.notifications;
+      expect(notes).toHaveLength(1);
+      expect(notes[0].type).toBe('ITEM_BOUGHT');
+      expect(notes[0].message).toMatch(/bought Dish soap/);
+      expect(notes[0].message).toMatch(/₹150\.00/);
+    }
   });
 });
 

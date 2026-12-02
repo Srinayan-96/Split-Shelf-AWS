@@ -134,10 +134,14 @@ export default function PersonHistory() {
                   <span className="muted" style={{ marginRight: '6px' }}>Unique products:</span>
                   <strong>{data.byItem.length}</strong>
                 </div>
-                {totalSpentPaise > 0 && (
-                  <div className="person-stat-chip" style={{ borderColor: 'var(--accent)' }}>
-                    <span className="muted" style={{ marginRight: '6px' }}>Total spent:</span>
-                    <strong style={{ color: 'var(--accent)' }}>{formatMoney(totalSpentPaise)}</strong>
+                <div className="person-stat-chip" style={{ borderColor: 'var(--accent)' }}>
+                  <span className="muted" style={{ marginRight: '6px' }}>Total spent:</span>
+                  <strong style={{ color: 'var(--accent)' }}>{formatMoney(totalSpentPaise)}</strong>
+                </div>
+                {data.pricedPurchases > 0 && (
+                  <div className="person-stat-chip">
+                    <span className="muted" style={{ marginRight: '6px' }}>Avg / priced buy:</span>
+                    <strong>{formatMoney(Math.round(totalSpentPaise / data.pricedPurchases))}</strong>
                   </div>
                 )}
               </div>
@@ -169,7 +173,10 @@ export default function PersonHistory() {
                       onClick={() => setSelectedTab(String(group.item.id))}
                     >
                       <span>{group.item.name}</span>
-                      <span className="pill-badge">{group.times}</span>
+                      <span className="pill-badge">
+                        {group.times}
+                        {group.totalSpentPaise > 0 ? ` · ${formatMoney(group.totalSpentPaise)}` : ''}
+                      </span>
                     </button>
                   );
                 })}

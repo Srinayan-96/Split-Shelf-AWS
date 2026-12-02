@@ -171,6 +171,9 @@ export default function History() {
                       <span className="muted small">
                         {p.lastBoughtAt ? `Last: ${formatDate(p.lastBoughtAt)}` : 'Nothing yet'}
                       </span>
+                      <strong className="person-card-spent">
+                        {formatMoney(p.totalSpentPaise ?? 0)}
+                      </strong>
                     </div>
                   </Link>
                 ))}

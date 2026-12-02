@@ -3,8 +3,8 @@ import * as notificationsApi from '../api/notifications';
 
 export const NotificationContext = createContext(null);
 
-const POLL_MS = 60_000;
-const MIN_GAP_MS = 5_000; // never check more often than this when switching tabs
+const POLL_MS = 15_000;
+const MIN_GAP_MS = 3_000; // never check more often than this when switching tabs
 const PAGE_SIZE = 10;
 
 export function NotificationProvider({ children }) {
@@ -112,9 +112,9 @@ export function NotificationProvider({ children }) {
   const value = useMemo(
     () => ({
       count, items, status, hasMore: cursor !== null, loadingMore,
-      loadList, loadMore, markRead, markAllRead,
+      refreshCount, loadList, loadMore, markRead, markAllRead,
     }),
-    [count, items, status, cursor, loadingMore, loadList, loadMore, markRead, markAllRead]
+    [count, items, status, cursor, loadingMore, refreshCount, loadList, loadMore, markRead, markAllRead]
   );
 
   return <NotificationContext.Provider value={value}>{children}</NotificationContext.Provider>;

@@ -5,5 +5,6 @@ const ctrl = require('../controllers/history.controller');
 router.get('/feed', ctrl.feed);
 router.get('/people', ctrl.people);
 router.get('/people/:userId', ctrl.person);
+router.get('/expenses', ctrl.expenses);
 
 module.exports = router;

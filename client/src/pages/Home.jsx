@@ -10,6 +10,7 @@ import { cleanUnit } from '../utils/units';
 import { useAuth } from '../hooks/useAuth';
 import { useHousehold } from '../hooks/useHousehold';
 import { useItems } from '../hooks/useItems';
+import { useNotifications } from '../hooks/useNotifications';
 import { parseApiError } from '../api/client';
 import { timeAgo } from '../utils/format';
 
@@ -17,6 +18,7 @@ export default function Home() {
   const { user } = useAuth();
   const { household } = useHousehold();
   const { items, status, error: itemsError, reload, addItem, markLow, deleteItem, replaceItem } = useItems(household.id);
+  const { refreshCount } = useNotifications();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState('board'); // 'board' | 'list'
@@ -69,7 +71,8 @@ export default function Home() {
   const handleItemUpdated = useCallback((updated) => {
     if (updated) replaceItem(updated);
     reload({ silent: true });
-  }, [replaceItem, reload]);
+    refreshCount();
+  }, [replaceItem, reload, refreshCount]);
 
   const handleItemDeleted = useCallback(() => {
     reload({ silent: true });
@@ -84,6 +87,7 @@ export default function Home() {
     if (!markingLowItem) return;
     try {
       await markLow(markingLowItem.id, details);
+      refreshCount();
     } catch (err) {
       setError(parseApiError(err).message);
     }

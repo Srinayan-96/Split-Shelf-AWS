@@ -14,4 +14,8 @@ const feedQuerySchema = z.object({
     }),
 });
 
-module.exports = { feedQuerySchema };
+const expensesQuerySchema = z.object({
+  period: z.enum(['month', 'year', 'all']).default('all'),
+});
+
+module.exports = { feedQuerySchema, expensesQuerySchema };

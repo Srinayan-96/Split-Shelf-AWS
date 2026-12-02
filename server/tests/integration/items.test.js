@@ -66,8 +66,8 @@ describe('running low', () => {
 
     expect(results.every((r) => r.status === 200)).toBe(true);
     expect(results.filter((r) => r.body.changed)).toHaveLength(1);
-    // 3 members minus the person who tapped = exactly 2 alerts
-    expect(await Notification.countDocuments({ item: item.id })).toBe(2);
+    // All 3 members are notified once
+    expect(await Notification.countDocuments({ item: item.id })).toBe(3);
   });
 
   test('unknown item -> 404, malformed id -> 400', async () => {
@@ -123,16 +123,18 @@ describe('"I bought this"', () => {
     expect(offBy).toBeLessThan(24 * 60 * 60 * 1000);
   });
 
-  test('buying clears the low status and marks stale alerts as read', async () => {
+  test('buying clears the low status, marks stale alerts as read, and sends ITEM_BOUGHT alerts', async () => {
     const ctx = await setupHousehold(3);
     const item = await addItem(ctx);
     await tapLow(ctx, ctx.users[0], item.id);
-    expect(await Notification.countDocuments({ item: item.id, readAt: null })).toBe(2);
+    expect(await Notification.countDocuments({ item: item.id, readAt: null })).toBe(3);
 
     const res = await buy(ctx, ctx.users[1], item.id);
     expect(res.body.item.status).toBe('ok');
     expect(res.body.item.lowMarkedBy).toBeNull();
-    expect(await Notification.countDocuments({ item: item.id, readAt: null })).toBe(0);
+    // Stale low/turn notifications are marked read; only the 3 new ITEM_BOUGHT notifications remain unread
+    expect(await Notification.countDocuments({ item: item.id, readAt: null, type: { $ne: 'ITEM_BOUGHT' } })).toBe(0);
+    expect(await Notification.countDocuments({ item: item.id, readAt: null, type: 'ITEM_BOUGHT' })).toBe(3);
   });
 
   test('validation: future date, too-old date, missing or short key', async () => {

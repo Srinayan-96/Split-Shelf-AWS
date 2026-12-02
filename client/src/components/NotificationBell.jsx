@@ -3,7 +3,19 @@ import { useNavigate } from 'react-router-dom';
 import { useNotifications } from '../hooks/useNotifications';
 import { timeAgo } from '../utils/format';
 
-const LABELS = { YOUR_TURN: 'Your turn', ITEM_LOW: 'Running low', RUN_OUT_SOON: 'Heads up' };
+const LABELS = {
+  YOUR_TURN: 'Your turn',
+  ITEM_LOW: 'Running low',
+  RUN_OUT_SOON: 'Heads up',
+  ITEM_BOUGHT: 'Purchased',
+};
+
+const TAG_CLASSES = {
+  YOUR_TURN: 'notif-tag--turn',
+  ITEM_LOW: 'notif-tag--low',
+  RUN_OUT_SOON: 'notif-tag--soon',
+  ITEM_BOUGHT: 'notif-tag--bought',
+};
 
 export default function NotificationBell() {
   const {
@@ -93,7 +105,7 @@ export default function NotificationBell() {
                   className={`notif-item ${n.read ? '' : 'notif-unread'}`}
                   onClick={() => handleOpenItem(n)}
                 >
-                  <span className="notif-tag">{LABELS[n.type] || 'Update'}</span>
+                  <span className={`notif-tag ${TAG_CLASSES[n.type] || ''}`}>{LABELS[n.type] || 'Update'}</span>
                   <span className="notif-msg">{n.message}</span>
                   <span className="muted small">{timeAgo(n.createdAt)}</span>
                 </button>

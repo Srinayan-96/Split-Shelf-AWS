@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as itemsApi from '../api/items';
+import { useNotifications } from '../hooks/useNotifications';
 import { parseApiError } from '../api/client';
 import { formatDate, formatMoney, formatQty, runOutInfo, timeAgo, todayInputValue, dateInputToIso, rupeesToPaise } from '../utils/format';
 import { newKey } from '../utils/newKey';
@@ -34,6 +35,7 @@ export default function ItemDetailSlideOver({
   const [formError, setFormError] = useState(null);
   const [markLowOpen, setMarkLowOpen] = useState(false);
   const boughtKey = useRef(null);
+  const { refreshCount } = useNotifications();
 
   // Default quantity to lastQuantity when item loads
   useEffect(() => {
@@ -130,6 +132,7 @@ export default function ItemDetailSlideOver({
       setQuantity('1');
       setPrice('');
       setNote('');
+      refreshCount();
       if (onItemUpdated) onItemUpdated(updatedItem);
       if (onClose) onClose();
     } catch (err) {
@@ -156,6 +159,7 @@ export default function ItemDetailSlideOver({
     try {
       const { item: updatedItem } = await itemsApi.markLow(householdId, itemId, details);
       setData((prev) => (prev ? { ...prev, item: updatedItem } : prev));
+      refreshCount();
       if (onItemUpdated) onItemUpdated(updatedItem);
     } catch (err) {
       setActionMessage(parseApiError(err).message);
