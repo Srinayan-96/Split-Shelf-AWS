@@ -36,7 +36,7 @@ export default function Login() {
         <div className="auth-tools"><ThemeToggle /></div>
         <div className="brand">Split Shelf</div>
         <h1>Welcome back</h1>
-        <p className="muted">Log in to see your shared shelf.</p>
+        <p className="muted">Log in to see your shared shelf.  This is the change mam asked..</p>
 
         {showAlert && <div className="alert" role="alert">{error.message}</div>}
 
